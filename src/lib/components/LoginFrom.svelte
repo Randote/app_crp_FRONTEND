@@ -96,10 +96,10 @@ import cpIcon from '$lib/assets/crp_logo_icon.svg';
 
   <!-- Acceso sin registro: lista tipo settings -->
   <div class="mb-5 overflow-hidden rounded-xl border border-[var(--border-subtle)] bg-white">
-    <p class="flex items-center gap-1.5 border-b border-[var(--border-subtle)] bg-[var(--bg-input-dis)] px-4 py-2 text-[11px] font-semibold uppercase tracking-wide text-[var(--text-hint)]">
+    <!-- <p class="flex items-center gap-1.5 border-b border-[var(--border-subtle)] bg-[var(--bg-input-dis)] px-4 py-2 text-[11px] font-semibold uppercase tracking-wide text-[var(--text-hint)]">
       <span class="h-1.5 w-1.5 shrink-0 rounded-full bg-[#8B1A2A]"></span>
       Acceso sin registro
-    </p>
+    </p> -->
 
     <a
       href="{base}/Formulario"
@@ -147,6 +147,11 @@ import cpIcon from '$lib/assets/crp_logo_icon.svg';
   </div>
 
   <form onsubmit={handleLogin} class="flex flex-col gap-4 ">
+ <div class="border-b border-[var(--border-subtle)] bg-[var(--bg-input-dis)] py-2.5 ">
+      <p class="text-[13px] font-semibold uppercase tracking-wider text-[var(--text-hint)]">
+        NORMALIZACIÓN
+      </p>
+    </div>
     <div class="flex flex-col gap-1.5">
       <label class="text-[13px] font-medium text-[var(--text-secondary)]" for="username">
         Usuario

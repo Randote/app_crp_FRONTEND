@@ -2,7 +2,6 @@
   import { page } from '$app/stores';
   import { base } from '$app/paths';
   import { goto } from '$app/navigation';
-  import { onMount } from 'svelte';
   import crp from '$lib/assets/crp_logo_icon.svg';
 
   let { contadores = {}, usuario = { nombre: 'Usuario', cargo: '', apellido: '' } } = $props();
@@ -38,15 +37,14 @@
         { label: 'Reportes', href: `${base}/Reportes`, icon: 'chart' }
       ]
     },
-     {
+    {
       seccion: 'SISTEMA',
-       items: [
+      items: [
         { label: 'Configuración', href: `${base}/Configuracion`, icon: 'settings' }
       ]
     }
   ];
 
-  // Filtrado reactivo protegido con encadenamiento opcional para evitar errores en SSR
   let NAV = $derived(
     NAV_BASE.map(grupo => {
       if (grupo.seccion === 'SISTEMA') {
@@ -64,7 +62,6 @@
     return ruta === href || ruta.startsWith(href + '/');
   }
 
-  // Estado de conexión nativo
   let enLinea = $state(true);
 
   $effect(() => {
@@ -130,53 +127,83 @@
   {menuMovilAbierto ? 'translate-x-0 w-[260px]' : '-translate-x-full w-[260px]'} 
   {colapsadoEscritorio ? 'md:w-[68px]' : 'md:w-[260px]'}"
 >
-  <div class="flex items-center justify-between px-4 pt-6 pb-4 h-[70px] box-border {colapsadoEscritorio ? 'md:justify-center md:px-0' : ''}">
-    <div class="flex items-center gap-3 overflow-hidden {colapsadoEscritorio ? 'md:justify-center md:w-full' : ''}">
+  <!-- Cabecera / Logo convertido en botón interactivo para expandir/colapsar -->
+  <div class="flex items-center justify-between px-4 pt-4 pb-3 h-[70px] box-border border-b border-[#E4DFD6]/60 {colapsadoEscritorio ? 'md:justify-center md:px-0' : ''}">
+    
+    {#if colapsadoEscritorio}
+      <!-- Cuando está colapsado, todo el bloque del logo actúa como botón para expandir -->
+      <button 
+        type="button" 
+        onclick={toggleSidebarEscritorio}
+        class="hidden md:flex items-center justify-center w-full h-full bg-transparent border-none cursor-pointer group rounded-lg transition-colors hover:bg-[#E4DFD6]/60"
+        title="Expandir barra lateral"
+      >
+        {#if crp}
+          <img src={crp} alt="Logo Corimon" class="h-9 w-auto object-contain transition-transform group-hover:scale-105" />
+        {:else}
+          <div class="bg-[#8B1A2A] text-white text-[11px] font-bold px-2 py-1.5 rounded flex-shrink-0">CAC</div>
+        {/if}
+      </button>
+    {:else}
+      <!-- Cuando está expandido, muestra la info normal y un botón dedicado a la derecha para colapsar -->
+      <div class="flex items-center gap-3 overflow-hidden flex-grow">
+        {#if crp}
+          <img src={crp} alt="Logo Corimon" class="h-9 w-auto object-contain flex-shrink-0" />
+        {:else}
+          <div class="bg-[#8B1A2A] text-white text-[11px] font-bold px-2 py-1.5 rounded flex-shrink-0">CAC</div>
+        {/if}
+        
+        <div class="overflow-hidden">
+          <p class="font-sans font-bold text-sm text-[#2A2720] m-0 leading-tight truncate">Corimon Pinturas</p>
+          <p class="font-sans text-[11px] text-[#8C857B] m-0 truncate">Acciones Correctivas</p>
+        </div>
+      </div>
+
+      <button 
+        type="button" 
+        onclick={toggleSidebarEscritorio} 
+        aria-label="Colapsar barra lateral"
+        class="hidden md:flex items-center justify-center bg-transparent border border-[#D4CFC6] text-[#6B6560] rounded-md w-7 h-7 cursor-pointer transition-all duration-200 hover:text-[#8B1A2A] hover:border-[#8B1A2A] hover:bg-white/60 flex-shrink-0"
+        title="Colapsar barra lateral"
+      >
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect width="18" height="18" x="3" y="3" rx="2"/>
+          <path d="M9 3v18"/>
+        </svg>
+      </button>
+    {/if}
+
+    <!-- Vista móvil (siempre muestra el logo fijo sin colapsar) -->
+    <div class="flex md:hidden items-center gap-3 overflow-hidden">
       {#if crp}
-        <img src={crp} alt="Logo Corimon" class="h-8 w-auto object-contain transition-all {colapsadoEscritorio ? 'md:max-w-[36px]' : ''}" />
-      {:else}
-        <div class="bg-[#8B1A2A] text-white text-[11px] font-bold px-2 py-1.5 rounded flex-shrink-0">CAC</div>
+        <img src={crp} alt="Logo Corimon" class="h-9 w-auto object-contain flex-shrink-0" />
       {/if}
-      
-      <div class="transition-all duration-150 {colapsadoEscritorio ? 'md:hidden' : ''}">
-        <p class="font-sans font-bold text-sm text-[#8B1A2A] m-0 leading-tight">Corimon Pinturas</p>
-        <p class="font-sans text-[11px] text-[#6B6560] m-0">Acciones Correctivas</p>
+      <div>
+        <p class="font-sans font-bold text-sm text-[#2A2720] m-0 leading-tight">Corimon Pinturas</p>
+        <p class="font-sans text-[11px] text-[#8C857B] m-0">Acciones Correctivas</p>
       </div>
     </div>
   </div>
 
-  <button 
-    type="button" 
-    onclick={toggleSidebarEscritorio} 
-    aria-label="Alternar menú"
-    class="hidden md:flex items-center justify-center bg-white border border-[#D4CFC6] text-[#6B6560] rounded-full w-6 h-6 cursor-pointer shadow-sm transition-all duration-200 hover:text-[#8B1A2A] hover:border-[#8B1A2A] absolute -right-3 top-1/2 -translate-y-1/2 z-50"
-  >
-    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="transition-transform duration-200 {colapsadoEscritorio ? 'rotate-180' : ''}">
-      <path d="m15 18-6-6 6-6"/>
-    </svg>
-  </button>
-
-  <nav class="flex-grow py-4 overflow-y-auto overflow-x-hidden">
+  <!-- Navegación -->
+  <nav class="flex-grow py-4 px-3 overflow-y-auto overflow-x-hidden">
     {#each NAV as grupo}
       <div class="mb-5">
-        <p class="font-sans text-[10px] font-bold uppercase tracking-wider text-[#9A9590] px-6 mb-1.5 transition-opacity duration-100 {colapsadoEscritorio ? 'md:hidden' : ''}">{grupo.seccion}</p>
-        <ul class="list-none p-0 m-0">
+        <p class="font-sans text-[10px] font-bold uppercase tracking-wider text-[#9A9590] px-3 mb-2 transition-opacity duration-100 {colapsadoEscritorio ? 'md:hidden' : ''}">{grupo.seccion}</p>
+        <ul class="list-none p-0 m-0 flex flex-col gap-1">
           {#each grupo.items as item}
             <li>
               <a
                 href={item.href}
-                class="flex items-center gap-3 px-6 py-2.5 text-[#6B6560] font-sans text-[13px] font-medium no-underline transition-all duration-150 relative hover:bg-[#8B7355]/5 hover:text-[#2A2720]
-                {esActivo(item.href) ? 'bg-[#8B1A2A]/5 text-[#8B1A2A] font-semibold before:content-[\'\'] before:absolute before:left-0 before:top-0 before:bottom-0 before:w-[3px] before:bg-[#8B1A2A]' : ''}
-                {colapsadoEscritorio ? 'md:py-3 md:px-0 md:justify-center md:gap-0' : ''}"
+                class="flex items-center gap-3 px-3 py-2.5 text-[#6B6560] font-sans text-[13px] font-medium no-underline transition-all duration-150 relative rounded-xl hover:text-[#2A2720] hover:bg-[#E4DFD6]/40
+                {esActivo(item.href) ? 'bg-white text-[#8B1A2A] font-semibold shadow-sm border border-[#E4DFD6]/60 before:content-[\'\'] before:absolute before:left-0 before:top-2 before:bottom-2 before:w-[3px] before:bg-[#8B1A2A] before:rounded-r' : ''}
+                {colapsadoEscritorio ? 'md:py-2.5 md:px-0 md:justify-center md:gap-0 md:rounded-lg' : ''}"
                 title={colapsadoEscritorio ? item.label : ''}
                 onclick={() => { menuMovilAbierto = false; }}
               >
-                <span class="flex items-center flex-shrink-0 {colapsadoEscritorio ? 'md:mx-auto' : ''}">{@render icono(item.icon)}</span>
+                <span class="flex items-center justify-center w-5 h-5 flex-shrink-0 text-inherit {colapsadoEscritorio ? 'md:mx-auto' : ''}">{@render icono(item.icon)}</span>
                 
-                <span class="flex-grow transition-all duration-150 {colapsadoEscritorio ? 'md:hidden' : ''}">{item.label}</span>
-                {#if contadores[item.label] != null}
-                  <span class="bg-[#8B1A2A] text-white text-[10px] font-bold px-1.5 py-0.5 rounded-full {colapsadoEscritorio ? 'md:hidden' : ''}">{contadores[item.label]}</span>
-                {/if}
+                <span class="flex-grow transition-all duration-150 text-[13px] {colapsadoEscritorio ? 'md:hidden' : ''}">{item.label}</span>
               </a>
             </li>
           {/each}
@@ -185,12 +212,13 @@
     {/each}
   </nav>
 
-  <div class="p-4 border-t border-[#E4DFD6] flex items-center gap-3 relative {colapsadoEscritorio ? 'md:justify-center md:py-4 md:px-0' : ''}">
+  <!-- Pie de página / Perfil de usuario -->
+  <div class="p-3 border-t border-[#E4DFD6] flex items-center gap-3 relative bg-[#EFECE6]/50 {colapsadoEscritorio ? 'md:justify-center md:py-4 md:px-0' : ''}">
     
-{#if menuUsuarioAbierto}
+    {#if menuUsuarioAbierto}
       <div 
-        class="absolute bottom-16 left-4 right-4 bg-white border border-[#E4DFD6] rounded-xl shadow-xl z-50 py-1.5 flex flex-col font-sans transition-all duration-150
-        {colapsadoEscritorio ? 'md:left-[60px] md:bottom-2 md:right-auto md:w-[210px] md:ml-2' : ''}"
+        class="absolute bottom-16 left-3 right-3 bg-white border border-[#E4DFD6] rounded-xl shadow-xl z-50 py-1.5 flex flex-col font-sans transition-all duration-150
+        {colapsadoEscritorio ? 'md:left-[64px] md:bottom-2 md:right-auto md:w-[210px] md:ml-1' : ''}"
       >
         <a href="{base}/Perfil-usuario" onclick={() => menuUsuarioAbierto = false} class="px-4 py-2 text-[13px] text-[#2A2720] hover:bg-[#F0EDE6]/60 no-underline transition-colors text-left font-medium">
           Perfil
@@ -210,7 +238,7 @@
       </div>
     {/if}
 
-    <div class="relative flex-shrink-0">
+    <div class="relative flex-shrink-0 cursor-pointer" onclick={toggleMenuUsuario}>
       {#if usuario.avatarUrl}
         <img src={usuario.avatarUrl} alt={usuario.nombre} class="w-9 h-9 rounded-full object-cover border border-[#D4CFC6]" />
       {:else}
@@ -220,8 +248,8 @@
     </div>
 
     <div class="overflow-hidden font-sans flex-grow transition-all duration-150 {colapsadoEscritorio ? 'md:hidden' : ''}">
-      <p class="text-[13px] font-semibold text-[#2A2720] m-0 whitespace-nowrap overflow-hidden text-ellipsis">{usuario.nombre} {usuario.apellido}</p>
-      <p class="inline-flex items-center justify-center text-[11px] text-white bg-[#8B1A2A] rounded-full px-3 py-1 whitespace-nowrap">
+      <p class="text-[13px] font-bold text-[#2A2720] m-0 whitespace-nowrap overflow-hidden text-ellipsis">{usuario.nombre} {usuario.apellido}</p>
+      <p class="text-[11px] font-medium text-[#8B1A2A] m-0 whitespace-nowrap overflow-hidden text-ellipsis">
         {usuario.cargo}
       </p>
     </div>
@@ -229,11 +257,12 @@
     <button 
       type="button" 
       onclick={toggleMenuUsuario} 
-      class="bg-none border-none text-[#9A9590] cursor-pointer p-1 flex items-center transition-colors hover:text-[#2A2720] rounded-lg {colapsadoEscritorio ? 'md:hidden' : ''} {menuUsuarioAbierto ? 'text-[#2A2720] bg-[#8B7355]/10' : ''}" 
+      class="bg-none border-none text-[#9A9590] cursor-pointer p-1.5 flex items-center transition-colors hover:text-[#2A2720] rounded-lg {colapsadoEscritorio ? 'md:hidden' : ''} {menuUsuarioAbierto ? 'text-[#2A2720] bg-[#8B7355]/10' : ''}" 
       title="Más opciones"
     >
-      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
-        <circle cx="12" cy="6" r="1.5" /><circle cx="12" cy="12" r="1.5" /><circle cx="12" cy="18" r="1.5" />
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="m7 15 5 5 5-5"/>
+        <path d="m7 9 5-5 5 5"/>
       </svg>
     </button>
   </div>
@@ -252,7 +281,7 @@
     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" x2="18" y1="20" y2="10"/><line x1="12" x2="12" y1="20" y2="4"/><line x1="6" x2="6" y1="20" y2="14"/></svg>
   {:else if nombre === 'settings'}
     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.1a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg>
-    {:else if nombre === 'form'}
+  {:else if nombre === 'form'}
     <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 14h6"/><path d="M4 2h10"/><rect x="4" y="18" width="16" height="4" rx="1"/><rect x="4" y="6" width="16" height="4" rx="1"/></svg>
   {/if}
 {/snippet}

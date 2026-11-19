@@ -33,7 +33,10 @@
 </script>
 
 <Kpicrads
-  totalProcesos={kpis.total_procesos}
+  totalHallazgos={kpis.total_hallazgos}
+  hallazgosAbiertos={kpis.hallazgos_abiertos}
+  hallazgosCerrados={kpis.hallazgos_cerrados}
+  hallazgosVencidos={kpis.hallazgos_vencidos}
   totalAcciones={kpis.total_acciones}
   abiertas={kpis.abiertas}
   cerradas={kpis.cerradas}

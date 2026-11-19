@@ -12,6 +12,6 @@ export async function load() {
     acciones: resAcciones.ok ? await resAcciones.json() : [],
     kpis: resIndicadores.ok
       ? await resIndicadores.json()
-      : { total_procesos: 0, total_acciones: 0, abiertas: 0, cerradas: 0, vencidas: 0 }
+      : { total_procesos: 0, total_acciones: 0, abiertas: 0, cerradas: 0, vencidas: 0, total_hallazgos: 0, hallazgos_abiertos: 0, hallazgos_cerrados: 0, hallazgos_vencidos: 0 }
   };
 }
