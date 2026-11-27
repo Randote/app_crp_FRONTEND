@@ -6,8 +6,8 @@
 
   let { contadores = {}, usuario = { nombre: 'Usuario', cargo: '', apellido: '' } } = $props();
   let colapsadoEscritorio = $state(false);
-  let menuMovilAbierto = $state(false);    
-  let menuUsuarioAbierto = $state(false);   
+  let menuMovilAbierto = $state(false);
+  let menuUsuarioAbierto = $state(false);
 
   function toggleSidebarEscritorio() {
     colapsadoEscritorio = !colapsadoEscritorio;
@@ -88,21 +88,21 @@
   }
 
   async function cerrarSesion() {
-      try {
-          await fetch(`${import.meta.env.VITE_API_URL}/api/auth/logout`, {
-              method: 'POST',
-              credentials: 'include'
-          });
-      } catch (err) {
-          console.error('Error al cerrar sesión:', err);
-      } finally {
-          document.cookie = 'access_token=; path=/; max-age=0';
-          localStorage.removeItem('token');
-          localStorage.removeItem('usuario');
-          localStorage.removeItem('refresh_token');
-          menuUsuarioAbierto = false;
-          goto(`${base}/`);
-      }
+    try {
+      await fetch(`${import.meta.env.VITE_API_URL}/api/auth/logout`, {
+        method: 'POST',
+        credentials: 'include'
+      });
+    } catch (err) {
+      console.error('Error al cerrar sesión:', err);
+    } finally {
+      document.cookie = 'access_token=; path=/; max-age=0';
+      localStorage.removeItem('token');
+      localStorage.removeItem('usuario');
+      localStorage.removeItem('refresh_token');
+      menuUsuarioAbierto = false;
+      goto(`${base}/`);
+    }
   }
 </script>
 
@@ -121,50 +121,70 @@
   <button type="button" class="fixed inset-0 z-40 bg-transparent border-none w-screen h-screen cursor-default" onclick={() => menuUsuarioAbierto = false} aria-label="Cerrar menú de usuario"></button>
 {/if}
 
-<aside 
+<aside
   class="fixed top-0 bottom-0 left-0 z-50 bg-[#F0EDE6] border-r border-[#E4DFD6] flex flex-col flex-shrink-0 transition-all duration-200 ease-in-out
   md:sticky md:top-0 md:h-screen md:translate-x-0
-  {menuMovilAbierto ? 'translate-x-0 w-[260px]' : '-translate-x-full w-[260px]'} 
+  {menuMovilAbierto ? 'translate-x-0 w-[260px]' : '-translate-x-full w-[260px]'}
   {colapsadoEscritorio ? 'md:w-[68px]' : 'md:w-[260px]'}"
 >
-  <!-- Cabecera / Logo convertido en botón interactivo para expandir/colapsar -->
+  <!-- Cabecera del Sidebar -->
   <div class="flex items-center justify-between px-4 pt-4 pb-3 h-[70px] box-border border-b border-[#E4DFD6]/60 {colapsadoEscritorio ? 'md:justify-center md:px-0' : ''}">
-    
     {#if colapsadoEscritorio}
-      <!-- Cuando está colapsado, todo el bloque del logo actúa como botón para expandir -->
-      <button 
-        type="button" 
+      <!-- Colapsado en escritorio: el logo cambia al icono de expandir al hacer hover -->
+      <button
+        type="button"
         onclick={toggleSidebarEscritorio}
-        class="hidden md:flex items-center justify-center w-full h-full bg-transparent border-none cursor-pointer group rounded-lg transition-colors hover:bg-[#E4DFD6]/60"
-        title="Expandir barra lateral"
+        aria-label="Abrir barra lateral"
+        title="Abrir barra lateral"
+        class="group relative hidden md:flex items-center justify-center w-10 h-10 rounded-full bg-transparent border-none cursor-pointer transition-colors hover:bg-[#E4DFD6]/80 text-[#2A2720]"
       >
-        {#if crp}
-          <img src={crp} alt="Logo Corimon" class="h-9 w-auto object-contain transition-transform group-hover:scale-105" />
-        {:else}
-          <div class="bg-[#8B1A2A] text-white text-[11px] font-bold px-2 py-1.5 rounded flex-shrink-0">CAC</div>
-        {/if}
+        <!-- Logo (visible por defecto, oculto en hover) -->
+        <span class="flex items-center justify-center transition-opacity duration-150 group-hover:opacity-0">
+          {#if crp}
+            <img src={crp} alt="Logo Corimon" class="h-8 w-8 object-contain" />
+          {:else}
+            <span class="bg-[#8B1A2A] text-white text-[11px] font-bold px-2 py-1.5 rounded">CAC</span>
+          {/if}
+        </span>
+
+        <!-- Icono de abrir barra lateral (oculto por defecto, visible en hover) -->
+        <svg
+          width="18"
+          height="18"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          class="absolute opacity-0 transition-opacity duration-150 group-hover:opacity-100"
+        >
+          <rect width="18" height="18" x="3" y="3" rx="2"/>
+          <path d="M9 3v18"/>
+          <path d="m14 9 3 3-3 3"/>
+        </svg>
       </button>
     {:else}
-      <!-- Cuando está expandido, muestra la info normal y un botón dedicado a la derecha para colapsar -->
-      <div class="flex items-center gap-3 overflow-hidden flex-grow">
+      <!-- Expandido en escritorio -->
+      <div class="hidden md:flex items-center gap-3 overflow-hidden flex-grow">
         {#if crp}
           <img src={crp} alt="Logo Corimon" class="h-9 w-auto object-contain flex-shrink-0" />
         {:else}
           <div class="bg-[#8B1A2A] text-white text-[11px] font-bold px-2 py-1.5 rounded flex-shrink-0">CAC</div>
         {/if}
-        
+
         <div class="overflow-hidden">
           <p class="font-sans font-bold text-sm text-[#2A2720] m-0 leading-tight truncate">Corimon Pinturas</p>
           <p class="font-sans text-[11px] text-[#8C857B] m-0 truncate">Acciones Correctivas</p>
         </div>
       </div>
 
-      <button 
-        type="button" 
-        onclick={toggleSidebarEscritorio} 
+      <button
+        type="button"
+        onclick={toggleSidebarEscritorio}
         aria-label="Colapsar barra lateral"
-        class="hidden md:flex items-center justify-center bg-transparent border border-[#D4CFC6] text-[#6B6560] rounded-md w-7 h-7 cursor-pointer transition-all duration-200 hover:text-[#8B1A2A] hover:border-[#8B1A2A] hover:bg-white/60 flex-shrink-0"
         title="Colapsar barra lateral"
+        class="hidden md:flex items-center justify-center bg-transparent border border-[#D4CFC6] text-[#6B6560] rounded-md w-7 h-7 cursor-pointer transition-all duration-200 hover:text-[#8B1A2A] hover:border-[#8B1A2A] hover:bg-white/60 flex-shrink-0"
       >
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
           <rect width="18" height="18" x="3" y="3" rx="2"/>
@@ -173,7 +193,7 @@
       </button>
     {/if}
 
-    <!-- Vista móvil (siempre muestra el logo fijo sin colapsar) -->
+    <!-- Vista móvil -->
     <div class="flex md:hidden items-center gap-3 overflow-hidden">
       {#if crp}
         <img src={crp} alt="Logo Corimon" class="h-9 w-auto object-contain flex-shrink-0" />
@@ -202,7 +222,7 @@
                 onclick={() => { menuMovilAbierto = false; }}
               >
                 <span class="flex items-center justify-center w-5 h-5 flex-shrink-0 text-inherit {colapsadoEscritorio ? 'md:mx-auto' : ''}">{@render icono(item.icon)}</span>
-                
+
                 <span class="flex-grow transition-all duration-150 text-[13px] {colapsadoEscritorio ? 'md:hidden' : ''}">{item.label}</span>
               </a>
             </li>
@@ -214,9 +234,8 @@
 
   <!-- Pie de página / Perfil de usuario -->
   <div class="p-3 border-t border-[#E4DFD6] flex items-center gap-3 relative bg-[#EFECE6]/50 {colapsadoEscritorio ? 'md:justify-center md:py-4 md:px-0' : ''}">
-    
     {#if menuUsuarioAbierto}
-      <div 
+      <div
         class="absolute bottom-16 left-3 right-3 bg-white border border-[#E4DFD6] rounded-xl shadow-xl z-50 py-1.5 flex flex-col font-sans transition-all duration-150
         {colapsadoEscritorio ? 'md:left-[64px] md:bottom-2 md:right-auto md:w-[210px] md:ml-1' : ''}"
       >
@@ -229,9 +248,9 @@
             Registro de Usuario
           </a>
         {/if}
-        
+
         <div class="border-t border-[#E4DFD6] my-1"></div>
-        
+
         <button type="button" onclick={cerrarSesion} class="px-4 py-2 text-[13px] text-red-600 font-semibold hover:bg-red-50 border-none bg-transparent text-left cursor-pointer transition-colors w-full">
           Cerrar sesión
         </button>
@@ -254,10 +273,10 @@
       </p>
     </div>
 
-    <button 
-      type="button" 
-      onclick={toggleMenuUsuario} 
-      class="bg-none border-none text-[#9A9590] cursor-pointer p-1.5 flex items-center transition-colors hover:text-[#2A2720] rounded-lg {colapsadoEscritorio ? 'md:hidden' : ''} {menuUsuarioAbierto ? 'text-[#2A2720] bg-[#8B7355]/10' : ''}" 
+    <button
+      type="button"
+      onclick={toggleMenuUsuario}
+      class="bg-none border-none text-[#9A9590] cursor-pointer p-1.5 flex items-center transition-colors hover:text-[#2A2720] rounded-lg {colapsadoEscritorio ? 'md:hidden' : ''} {menuUsuarioAbierto ? 'text-[#2A2720] bg-[#8B7355]/10' : ''}"
       title="Más opciones"
     >
       <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
